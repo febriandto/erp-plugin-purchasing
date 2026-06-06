@@ -36,10 +36,10 @@ class PurchaseOrder extends Model
         return 'PO-' . $year . '-' . str_pad($count + 1, 4, '0', STR_PAD_LEFT);
     }
 
+    // Mengembalikan warna Tabler untuk badge -lt (light variant)
     public function statusBadge(): string
     {
         return match ($this->status) {
-            'draft'      => 'secondary',
             'confirmed'  => 'blue',
             'received'   => 'success',
             'cancelled'  => 'danger',

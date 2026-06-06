@@ -56,39 +56,44 @@
 <div class="anim-fadein">
 
     {{-- Status bar --}}
+    @php
+        [$statusColor, $statusIcon] = match($order->status) {
+            'draft'     => ['secondary', 'ti-pencil'],
+            'confirmed' => ['blue',      'ti-check'],
+            'received'  => ['success',   'ti-package'],
+            'cancelled' => ['danger',    'ti-x'],
+            default     => ['secondary', 'ti-circle'],
+        };
+        $payBadge = match($order->payment_status) {
+            'invoiced' => ['blue',    'ti-file-invoice', 'Sudah Diinvoice'],
+            'paid'     => ['success', 'ti-circle-check', 'Lunas'],
+            default    => ['warning', 'ti-clock',        'Belum Diinvoice'],
+        };
+    @endphp
     <div class="card mb-3">
         <div class="card-body py-2">
-            <div class="row align-items-center g-2">
-                <div class="col-auto">
-                    <span class="badge bg-{{ $order->statusBadge() }} fs-6 px-3 py-2">
-                        {{ $order->statusLabel() }}
-                    </span>
-                </div>
-                {{-- Payment status: hanya tampil kalau PO sudah received --}}
-                {{-- Badge ini diupdate otomatis oleh event dari Accounting --}}
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                {{-- Status PO --}}
+                <span class="badge bg-{{ $statusColor }}-lt text-{{ $statusColor }} px-3 py-2">
+                    <i class="ti {{ $statusIcon }} me-1"></i>{{ $order->statusLabel() }}
+                </span>
+
+                {{-- Payment status — hanya tampil saat PO received, diupdate otomatis via event Accounting --}}
                 @if($order->status === 'received')
-                <div class="col-auto">
-                    @php
-                        $payBadge = match($order->payment_status) {
-                            'invoiced' => ['blue',    'ti-file-invoice', 'Sudah Diinvoice'],
-                            'paid'     => ['success', 'ti-circle-check', 'Lunas'],
-                            default    => ['warning', 'ti-clock',        'Belum Diinvoice'],
-                        };
-                    @endphp
-                    <span class="badge bg-{{ $payBadge[0] }}-lt fs-6 px-3 py-2">
-                        <i class="ti {{ $payBadge[1] }} me-1"></i>{{ $payBadge[2] }}
-                    </span>
-                </div>
+                <span class="badge bg-{{ $payBadge[0] }}-lt text-{{ $payBadge[0] }} px-3 py-2">
+                    <i class="ti {{ $payBadge[1] }} me-1"></i>{{ $payBadge[2] }}
+                </span>
                 @endif
-                <div class="col">
-                    <div class="d-flex gap-4 text-muted small ms-2">
-                        <span><i class="ti ti-calendar me-1"></i>Order: {{ $order->order_date->format('d M Y') }}</span>
-                        @if($order->expected_date)
-                        <span><i class="ti ti-truck me-1"></i>Est. Tiba: {{ $order->expected_date->format('d M Y') }}</span>
-                        @endif
-                        <span><i class="ti ti-user me-1"></i>Dibuat oleh: {{ $order->creator->name ?? '-' }}</span>
-                        <span><i class="ti ti-clock me-1"></i>{{ $order->created_at->format('d M Y H:i') }}</span>
-                    </div>
+
+                <div class="vr d-none d-md-block"></div>
+
+                <div class="d-flex gap-4 text-muted small flex-wrap">
+                    <span><i class="ti ti-calendar me-1"></i>Order: {{ $order->order_date->format('d M Y') }}</span>
+                    @if($order->expected_date)
+                    <span><i class="ti ti-truck me-1"></i>Est. Tiba: {{ $order->expected_date->format('d M Y') }}</span>
+                    @endif
+                    <span><i class="ti ti-user me-1"></i>{{ $order->creator->name ?? '-' }}</span>
+                    <span><i class="ti ti-clock me-1"></i>{{ $order->created_at->format('d M Y H:i') }}</span>
                 </div>
             </div>
         </div>
