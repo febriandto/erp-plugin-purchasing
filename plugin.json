@@ -1,0 +1,13 @@
+{
+    "name": "Purchasing",
+    "slug": "purchasing",
+    "version": "1.0.0",
+    "description": "Manajemen pembelian: Purchase Order, Vendor, dan Penerimaan Barang",
+    "author": "febriandto",
+    "depends": [],
+    "permissions": [
+        { "name": "purchasing.view",   "label": "View Purchasing" },
+        { "name": "purchasing.manage", "label": "Manage Purchasing (Create/Edit/Confirm)" },
+        { "name": "purchasing.cancel", "label": "Cancel Purchase Order" }
+    ]
+}
